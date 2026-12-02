@@ -3,17 +3,10 @@ import gleam/list
 import gleam/result
 import gleam/string
 
-import simplifile
 import snag.{type Result}
 
-pub fn load_input(filepath: String) -> Result(List(Int)) {
-  use filedata <- result.try(
-    simplifile.read(filepath)
-    |> result.map_error(simplifile.describe_error)
-    |> result.map_error(snag.new),
-  )
-
-  let lines = string.split(filedata, "\n")
+pub fn load_input(data: String) -> Result(List(Int)) {
+  let lines = string.split(data, "\n")
   result.all(
     list.map(lines, fn(line) {
       int.parse(line)

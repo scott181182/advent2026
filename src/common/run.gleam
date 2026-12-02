@@ -6,16 +6,27 @@ import gleam/result.{try}
 import argv
 import snag.{type Result}
 
+import common/input.{load_input_file}
+
+pub fn run_problem_on_string(
+  data: String,
+  input_fn: fn(String) -> Result(input),
+  run_fn: fn(input) -> Int,
+) -> Result(Int) {
+  use input <- try(
+    input_fn(data)
+    |> snag.context("Failed to parse input"),
+  )
+  Ok(run_fn(input))
+}
+
 pub fn run_problem_on_file(
   filename: String,
   input_fn: fn(String) -> Result(input),
   run_fn: fn(input) -> Int,
 ) -> Result(Int) {
-  use input <- try(
-    input_fn(filename)
-    |> snag.context("Failed to parse input"),
-  )
-  Ok(run_fn(input))
+  use filedata <- try(load_input_file(filename))
+  run_problem_on_string(filedata, input_fn, run_fn)
 }
 
 fn run_inner(
