@@ -8,6 +8,12 @@ pub fn ok(cb: fn(a) -> b) -> fn(a) -> Result(b) {
   fn(value) { Ok(cb(value)) }
 }
 
+/// Maps a list to a list of tuples containing each element and its index.
+pub fn enumerate(list: List(a)) -> List(#(a, Int)) {
+  list
+  |> list.index_map(fn(value, i) { #(value, i) })
+}
+
 pub fn parallel_fold(
   list: List(a),
   initial: result,
