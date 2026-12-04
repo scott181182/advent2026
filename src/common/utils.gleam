@@ -1,0 +1,39 @@
+import gleam/erlang/process
+import gleam/list
+import gleam/result.{try}
+
+import snag.{type Result}
+
+pub fn ok(cb: fn(a) -> b) -> fn(a) -> Result(b) {
+  fn(value) { Ok(cb(value)) }
+}
+
+pub fn parallel_fold(
+  list: List(a),
+  initial: result,
+  process_fn: fn(a) -> b,
+  fold_fn: fn(result, b) -> result,
+  timeout: Int,
+) -> Result(result) {
+  let subject = process.new_subject()
+
+  // Spawn a process for every cell that _could_ have squares
+  let pids =
+    list.fold(list, [], fn(pids, value) {
+      [
+        process.spawn(fn() {
+          let mapped = process_fn(value)
+          process.send(subject, mapped)
+        }),
+        ..pids
+      ]
+    })
+
+  list.try_fold(pids, initial, fn(acc, _pid) {
+    use mapped <- try(
+      process.receive(subject, timeout)
+      |> snag.replace_error("Failed to receive result"),
+    )
+    Ok(fold_fn(acc, mapped))
+  })
+}
