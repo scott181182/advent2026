@@ -52,10 +52,16 @@ fn parse_line(line: String) -> Row {
   })
 }
 
-pub fn load_input(data: String) -> Result(Input) {
-  Ok(
-    data
-    |> string.split("\n")
-    |> list.map(parse_line),
-  )
+pub fn load_input_part1(data: String) -> Result(Input) {
+  data
+  |> string.split("\n")
+  |> list.map(parse_line)
+  |> Ok
+}
+
+pub fn load_input_part2(data: String) -> Result(Row) {
+  data
+  |> string.replace("\n", "")
+  |> parse_line
+  |> Ok
 }
