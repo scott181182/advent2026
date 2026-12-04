@@ -1,4 +1,5 @@
 import gleam/erlang/process
+import gleam/int
 import gleam/list
 import gleam/result.{try}
 
@@ -12,6 +13,10 @@ pub fn ok(cb: fn(a) -> b) -> fn(a) -> Result(b) {
 pub fn enumerate(list: List(a)) -> List(#(a, Int)) {
   list
   |> list.index_map(fn(value, i) { #(value, i) })
+}
+
+pub fn range(start: Int, stop: Int) -> List(Int) {
+  int.range(stop - 1, start - 1, [], list.prepend)
 }
 
 pub fn parallel_fold(
