@@ -1,7 +1,7 @@
-import gleam/int
 import gleam/io
 import gleam/list
 import gleam/result.{try}
+import gleam/string
 
 import argv
 import snag.{type Result}
@@ -12,8 +12,8 @@ import common/utils.{ok}
 pub fn run_problem_on_string(
   data: String,
   input_fn: fn(String) -> Result(input),
-  run_fn: fn(input) -> Result(Int),
-) -> Result(Int) {
+  run_fn: fn(input) -> Result(a),
+) -> Result(a) {
   use input <- try(
     input_fn(data)
     |> snag.context("Failed to parse input"),
@@ -24,16 +24,16 @@ pub fn run_problem_on_string(
 pub fn run_problem_on_file(
   filename: String,
   input_fn: fn(String) -> Result(input),
-  run_fn: fn(input) -> Result(Int),
-) -> Result(Int) {
+  run_fn: fn(input) -> Result(a),
+) -> Result(a) {
   use filedata <- try(load_input_file(filename))
   run_problem_on_string(filedata, input_fn, run_fn)
 }
 
 fn run_inner(
   input_fn: fn(String) -> Result(input),
-  run_fn: fn(input) -> Result(Int),
-) -> Result(Int) {
+  run_fn: fn(input) -> Result(a),
+) -> Result(a) {
   let args = argv.load().arguments
   use filename <- try(
     list.first(args)
@@ -44,20 +44,20 @@ fn run_inner(
 
 pub fn run_problem(
   input_fn: fn(String) -> Result(input),
-  run_fn: fn(input) -> Int,
+  run_fn: fn(input) -> a,
 ) -> Nil {
   case run_inner(input_fn, ok(run_fn)) {
-    Ok(i) -> io.println("Result: " <> int.to_string(i))
+    Ok(i) -> io.println("Result: " <> string.inspect(i))
     Error(e) -> io.println_error(snag.pretty_print(e))
   }
 }
 
 pub fn try_run_problem(
   input_fn: fn(String) -> Result(input),
-  run_fn: fn(input) -> Result(Int),
+  run_fn: fn(input) -> Result(a),
 ) -> Nil {
   case run_inner(input_fn, run_fn) {
-    Ok(i) -> io.println("Result: " <> int.to_string(i))
+    Ok(i) -> io.println("Result: " <> string.inspect(i))
     Error(e) -> io.println_error(snag.pretty_print(e))
   }
 }

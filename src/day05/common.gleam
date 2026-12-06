@@ -4,7 +4,7 @@ import gleam/result
 import gleam/set.{type Set}
 import gleam/string
 
-import day05/input.{type Button, type Input, load_input}
+import day05/input.{type Button, type Input}
 
 const max_value = 9999
 
