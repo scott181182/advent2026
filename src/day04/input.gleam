@@ -1,6 +1,6 @@
 import common/utils
 import gleam/list
-import gleam/result.{try}
+import gleam/result
 import gleam/set.{type Set}
 import gleam/string
 
