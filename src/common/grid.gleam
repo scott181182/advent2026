@@ -7,6 +7,14 @@ pub type Grid(a) {
   Grid(data: List(List(a)), width: Int, height: Int)
 }
 
+pub fn fill(value: a, width: Int, height: Int) -> Grid(a) {
+  Grid(
+    data: list.repeat(list.repeat(value, width), height),
+    width: width,
+    height: height,
+  )
+}
+
 pub fn get_row(grid: Grid(a), row_idx: Int) -> List(a) {
   grid.data
   |> list.drop(row_idx)
@@ -23,6 +31,25 @@ pub fn get_cell(grid: Grid(a), x: Int, y: Int, default: a) -> a {
   |> list.drop(x)
   |> list.first()
   |> result.unwrap(default)
+}
+
+pub fn set_cell(grid: Grid(a), x: Int, y: Int, value: a) -> Grid(a) {
+  use <- bool.guard(x < 0 || x >= grid.width, grid)
+  use <- bool.guard(y < 0 || y >= grid.height, grid)
+
+  Grid(
+    grid.data
+      |> list.index_map(fn(row, row_idx) {
+        use <- bool.guard(row_idx != y, row)
+        row
+        |> list.index_map(fn(cell, col_idx) {
+          use <- bool.guard(col_idx != x, cell)
+          value
+        })
+      }),
+    grid.width,
+    grid.height,
+  )
 }
 
 pub fn get_row_slice(
