@@ -1,7 +1,10 @@
-import common/utils
 import gleam/bool
 import gleam/list
 import gleam/result
+
+import snag.{type Result}
+
+import common/utils
 
 pub type Grid(a) {
   Grid(data: List(List(a)), width: Int, height: Int)
@@ -50,6 +53,26 @@ pub fn set_cell(grid: Grid(a), x: Int, y: Int, value: a) -> Grid(a) {
     grid.width,
     grid.height,
   )
+}
+
+pub fn index_of(grid: Grid(a), value: a) -> Result(#(Int, Int)) {
+  grid.data
+  |> utils.enumerate()
+  |> list.find_map(fn(row_tup) {
+    let row = row_tup.0
+    let row_idx = row_tup.1
+    row
+    |> utils.enumerate()
+    |> list.find_map(fn(cell_tup) {
+      let cell = cell_tup.0
+      let col_idx = cell_tup.1
+      case cell == value {
+        True -> Ok(#(col_idx, row_idx))
+        False -> Error("Not found")
+      }
+    })
+  })
+  |> snag.replace_error("Not found")
 }
 
 pub fn get_row_slice(
