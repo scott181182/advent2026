@@ -19,6 +19,26 @@ pub fn range(start: Int, stop: Int) -> List(Int) {
   int.range(stop - 1, start - 1, [], list.prepend)
 }
 
+pub fn swap(value: List(a), i: Int, j: Int) -> List(a) {
+  assert i >= 0
+  assert j < list.length(value)
+  assert i < j
+
+  let a = list.drop(value, i) |> list.first()
+  let b = list.drop(value, j) |> list.first()
+  case a, b {
+    Ok(a), Ok(b) ->
+      list.index_map(value, fn(item, idx) {
+        case idx {
+          x if x == i -> b
+          x if x == j -> a
+          _ -> item
+        }
+      })
+    _, _ -> value
+  }
+}
+
 pub fn parallel_fold(
   list: List(a),
   initial: result,
