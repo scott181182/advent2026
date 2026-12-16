@@ -1,4 +1,5 @@
 import gleam/bool
+import gleam/int
 import gleam/list
 import gleam/result
 
@@ -8,6 +9,15 @@ import common/utils
 
 pub type Grid(a) {
   Grid(data: List(List(a)), width: Int, height: Int)
+}
+
+pub fn from_list(data: List(List(a))) -> Grid(a) {
+  let height = list.length(data)
+  let width = case list.first(data) {
+    Error(_) -> 0
+    Ok(row) -> list.length(row)
+  }
+  Grid(data: data, width: width, height: height)
 }
 
 pub fn fill(value: a, width: Int, height: Int) -> Grid(a) {
@@ -119,4 +129,17 @@ pub fn enumerate_subgrid(
     |> list.map(fn(cell_tup) { Cell(cell_tup.0, cell_tup.1, row_tup.1) })
   })
   |> list.flatten()
+}
+
+pub fn windows(
+  grid: Grid(a),
+  window_width: Int,
+  window_height: Int,
+) -> List(Grid(a)) {
+  list.window(grid.data, window_height)
+  |> list.map(fn(rows) { rows |> list.transpose() |> list.window(window_width) })
+  |> list.flatten()
+  |> list.map(fn(window) {
+    Grid(list.transpose(window), window_width, window_height)
+  })
 }
