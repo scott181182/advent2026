@@ -63,7 +63,7 @@ pub fn parallel_fold(
   list.try_fold(pids, initial, fn(acc, _pid) {
     use mapped <- try(
       process.receive(subject, timeout)
-      |> snag.replace_error("Failed to receive result"),
+      |> snag.replace_error("Process timed out"),
     )
     Ok(fold_fn(acc, mapped))
   })

@@ -1,61 +1,14 @@
-import common/utils
 import gleam/int
 import gleam/list
 import gleam/result.{try}
 
 import snag.{type Result}
 
-import common/graph.{type Graph}
+import common/graph
 import common/grid.{type Grid}
 import common/run
+import day10/common.{parse_graph}
 import day10/input.{type Input, type Region, type Tile, load_input}
-
-fn is_accessible(tile: Tile) -> Bool {
-  case tile {
-    input.Path | input.Robot | input.Shelter -> True
-    _ -> False
-  }
-}
-
-fn parse_graph(grid: Grid(Tile)) -> Graph(#(Int, Int)) {
-  let g = graph.new()
-  // Fold to parse horizontal edges
-  let g =
-    grid.windows(grid, 2, 1)
-    |> utils.enumerate()
-    |> list.fold(g, fn(g, tup) {
-      let x = tup.1 % { grid.width - 1 }
-      let y = tup.1 / { grid.width - 1 }
-      case tup.0.data |> list.flatten() |> list.all(is_accessible) {
-        True -> {
-          g
-          |> graph.insert_node(#(x, y))
-          |> graph.insert_node(#(x + 1, y))
-          |> graph.insert_undirected_edge(#(x, y), #(x + 1, y))
-        }
-        False -> g
-      }
-    })
-  // Fold to parse vertical edges
-  let g =
-    grid.windows(grid, 1, 2)
-    |> utils.enumerate()
-    |> list.fold(g, fn(g, tup) {
-      let x = tup.1 % { grid.width }
-      let y = tup.1 / { grid.width }
-      case tup.0.data |> list.flatten() |> list.all(is_accessible) {
-        True -> {
-          g
-          |> graph.insert_node(#(x, y))
-          |> graph.insert_node(#(x, y + 1))
-          |> graph.insert_undirected_edge(#(x, y), #(x, y + 1))
-        }
-        False -> g
-      }
-    })
-
-  g
-}
 
 fn instruction_cost(grid: Grid(Tile)) -> Result(Int) {
   use start <- try(
@@ -68,8 +21,10 @@ fn instruction_cost(grid: Grid(Tile)) -> Result(Int) {
   let g = parse_graph(grid)
   use path <- try(
     graph.astar(g, start, goal, fn(current) {
-      int.absolute_value(goal.0 - current.0)
-      + int.absolute_value(goal.1 - current.1)
+      int.to_float(
+        int.absolute_value(goal.0 - current.0)
+        + int.absolute_value(goal.1 - current.1),
+      )
     }),
   )
   Ok(list.length(path) - 1)
